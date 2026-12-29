@@ -21,7 +21,9 @@ public class VehicleRateMaster
 
         public int CreatedBy { get; set; }
 
-        [Column("OrganizationId")]
+    public string? CreatedByType { get; set; }
+
+    [Column("OrganizationId")]
         public int OrganizationId { get; set; }
 
        public bool IsActive { get; set; } = true;

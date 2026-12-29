@@ -29,5 +29,8 @@ namespace HRPortal.API.Models
         public string? PurchaseTypeName { get; set; }
 
         public int? OrganizationId { get; set; }
+
+        public string? ExtraFieldName { get; set; }
+        public string? ExtraFieldValue { get; set; }
     }
 }

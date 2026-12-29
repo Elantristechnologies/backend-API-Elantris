@@ -14,7 +14,7 @@ namespace HRPortal.API.Models
         public int ClaimId { get; set; }
 
         [Column("travel_id")]
-        public int TravelId { get; set; }
+        public int? TravelId { get; set; }
 
         [Column("expense_date")]
         public DateTime ExpenseDate { get; set; }

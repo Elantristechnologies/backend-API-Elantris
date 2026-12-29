@@ -10,6 +10,6 @@
 
         public string DocumentType { get; set; }
 
-        public IFormFile File { get; set; }
+        public List<IFormFile> Files { get; set; } = new();
     }
 }

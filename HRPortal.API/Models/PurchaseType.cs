@@ -16,5 +16,10 @@ namespace HRPortal.API.Models
         public DateTime? Created_At { get; set; }
 
         public int OrganizationId { get; set; }
+
+        public bool IsExtraFieldEnabled { get; set; } = false;
+
+        public string? ExtraFieldName { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 }

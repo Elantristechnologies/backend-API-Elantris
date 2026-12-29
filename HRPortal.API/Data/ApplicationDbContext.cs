@@ -25,7 +25,7 @@ namespace HRPortal.API.Data
         public DbSet<EmployeeCompensation> EmployeeCompensations { get; set; }
         public DbSet<EmployeePreviousEmployment> EmployeePreviousEmployments { get; set; }
         public DbSet<EmployeeDocuments> EmployeeDocuments { get; set; }
-        public DbSet<HrAdmin> HrAdmins { get; set; }
+       
         public DbSet<AttendanceMaster> AttendanceMasters { get; set; }
         public DbSet<Shift> Shifts { get; set; }
         public DbSet<WeekOff> WeekOffs { get; set; }
@@ -44,6 +44,12 @@ namespace HRPortal.API.Data
         // ---------- for dropdown register emp--------
         public DbSet<DepartmentMaster> Department_Master { get; set; }
         public DbSet<CategoryMaster> Category_Master { get; set; }
+
+        //----------------Department Approval Confi for task manger ------------//
+
+        public DbSet<TaskManagerDepartmentConfig> TaskManagerDepartmentConfigs { get; set; }
+
+        public DbSet<TaskManagerDepartmentConfigLevel> TaskManagerDepartmentConfigLevels { get; set; }
 
         //-----------------------------Travles -----------------------------
 
@@ -86,6 +92,8 @@ namespace HRPortal.API.Data
         public DbSet<ExpenseMasterResponse> ExpenseMasterResponse { get; set; }
         public DbSet<ReceivedAmount> ReceivedAmounts { get; set; }
         public DbSet<SpentAmount> SpentAmounts { get; set; }
+
+        public DbSet<ExpenseRecall> ExpenseRecalls { get; set; }
         public DbSet<SpentDetails> SpentDetails { get; set; }
 
         public DbSet<SpentDetailsDto> SpentDetailsDto { get; set; } //same name ahdaa error
@@ -108,6 +116,16 @@ namespace HRPortal.API.Data
 
         public DbSet<RoleMaster> RoleMasters { get; set; }
 
+        //--------Expense Report create-------
+
+        public DbSet<ExpenseReport> ExpenseReports { get; set; }
+        public DbSet<ExpenseReportDetail> ExpenseReportDetails { get; set; }
+        public DbSet<ExpenseReportApproval> ExpenseReportApprovals { get; set; }
+
+        public DbSet<ExpenseReportDetailApproval> ExpenseReportDetailApprovals { get; set; }
+
+
+
 
 
         public DbSet<EmployeeEmploymentInformation> EmployeeEmploymentInformations { get; set; }  // muthu
@@ -128,6 +146,14 @@ namespace HRPortal.API.Data
 
                 entity.HasKey(x => x.FoodTypeId);
             });
+
+            //--- petty cash spent amount  triiger use
+
+            modelBuilder.Entity<SpentAmount>()
+    .ToTable("spent_amount", table =>
+    {
+        table.UseSqlOutputClause(false);
+    });
 
 
 
@@ -189,6 +215,11 @@ namespace HRPortal.API.Data
             modelBuilder.Entity<Vehicle>()
                 .Property(v => v.VehicleId)
                 .ValueGeneratedOnAdd();
+
+            modelBuilder.Entity<SpentAmount>()
+    .Property(x => x.CreatedDate)
+    .HasDefaultValueSql("SYSDATETIME()")
+    .ValueGeneratedOnAdd();
 
 
             //--- for Aproval matrix---------

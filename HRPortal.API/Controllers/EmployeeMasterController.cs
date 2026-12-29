@@ -46,11 +46,750 @@ namespace HRPortal.API.Controllers
 
 
 
+        //[AllowAnonymous]
+        //[HttpPost("login")]
+        //public async Task<IActionResult> Login(
+        //    [FromQuery] string userName,
+        //    [FromQuery] string password)
+        //{
+        //    try
+        //    {
+        //        // ==========================================
+        //        // 1. VALIDATION
+        //        // ==========================================
+
+        //        if (string.IsNullOrWhiteSpace(userName))
+        //        {
+        //            return BadRequest(new
+        //            {
+        //                success = false,
+        //                message = "Username is required."
+        //            });
+        //        }
+
+        //        if (string.IsNullOrWhiteSpace(password))
+        //        {
+        //            return BadRequest(new
+        //            {
+        //                success = false,
+        //                message = "Password is required."
+        //            });
+        //        }
+
+        //        string loginValue = userName.Trim();
+
+
+        //        // ==========================================
+        //        // 2. CHECK company_users - COMMON DB
+        //        // ==========================================
+
+        //        var companyUser =
+        //            await _commonContext.CompanyUsers
+        //                .FirstOrDefaultAsync(x =>
+        //                    (x.Email != null &&
+        //                     x.Email.ToLower() ==
+        //                         loginValue.ToLower())
+        //                    ||
+        //                    (x.EmpCode != null &&
+        //                     x.EmpCode.ToLower() ==
+        //                         loginValue.ToLower())
+        //                );
+
+
+        //        // ==========================================
+        //        // 3. CHECK user_admin - COMMON DB
+        //        // ==========================================
+
+        //        var adminUser =
+        //            await _commonContext.UsersMaster
+        //                .FirstOrDefaultAsync(x =>
+        //                    (x.EMail != null &&
+        //                     x.EMail.ToLower() ==
+        //                         loginValue.ToLower())
+        //                    ||
+        //                    (x.UserName != null &&
+        //                     x.UserName.ToLower() ==
+        //                         loginValue.ToLower())
+        //                );
+
+
+        //        // ==========================================
+        //        // 4. USER NOT FOUND
+        //        // ==========================================
+
+        //        if (companyUser == null &&
+        //            adminUser == null)
+        //        {
+        //            return Unauthorized(new
+        //            {
+        //                success = false,
+        //                message = "Invalid username or password."
+        //            });
+        //        }
+
+
+        //        // ==========================================
+        //        // 5. PASSWORD VALIDATION
+        //        // ==========================================
+
+        //        bool companyPasswordValid = false;
+        //        bool adminPasswordValid = false;
+
+
+        //        // ------------------------------------------
+        //        // COMPANY USER PASSWORD
+        //        // ------------------------------------------
+
+        //        if (companyUser != null)
+        //        {
+        //            companyPasswordValid =
+        //                VerifyPasswordFlexible(
+        //                    password,
+        //                    companyUser.Password);
+        //        }
+
+
+        //        // ------------------------------------------
+        //        // ADMIN USER PASSWORD
+        //        // ------------------------------------------
+
+        //        if (adminUser != null)
+        //        {
+        //            adminPasswordValid =
+        //                VerifyPasswordFlexible(
+        //                    password,
+        //                    adminUser.Password);
+        //        }
+
+
+        //        // ==========================================
+        //        // 6. INVALID PASSWORD
+        //        // ==========================================
+
+        //        if (!companyPasswordValid &&
+        //            !adminPasswordValid)
+        //        {
+        //            return Unauthorized(new
+        //            {
+        //                success = false,
+        //                message = "Invalid username or password."
+        //            });
+        //        }
+
+
+        //        // ==========================================
+        //        // 7. COMMON VARIABLES
+        //        // ==========================================
+
+        //        int? userId = null;
+        //        int empId = 0;
+        //        int organizationId = 0;
+
+        //        string empCode = string.Empty;
+        //        string finalUserName = string.Empty;
+        //        string email = string.Empty;
+        //        string role = "Employee";
+        //        string companyName = string.Empty;
+
+
+        //        // ==========================================
+        //        // DEPARTMENT VARIABLES
+        //        // ==========================================
+
+        //        List<int> departmentIds = new();
+        //        List<string> departmentNames = new();
+
+
+        //        // ==========================================
+        //        // 8. MODULE VARIABLES
+        //        // ==========================================
+
+        //        var allowedModules =
+        //            new List<string>();
+
+        //        var allowedPortals =
+        //            new List<string>();
+
+        //        var portalRoles =
+        //            new Dictionary<string, string>(
+        //                StringComparer.OrdinalIgnoreCase);
+
+
+        //        // ==========================================
+        //        // 9. REPORTING MANAGER VARIABLES
+        //        // ==========================================
+
+        //        int? reportingManagerId = null;
+
+        //        string? reportingManagerCode = null;
+
+        //        string? reportingManagerName = null;
+
+
+        //        // ==========================================
+        //        // 10. COMPANY USER
+        //        // COMMON DB ONLY
+        //        // ==========================================
+
+        //        if (companyPasswordValid &&
+        //            companyUser != null)
+        //        {
+        //            // --------------------------------------
+        //            // Basic details from company_users
+        //            // --------------------------------------
+
+        //            // IMPORTANT:
+        //            // Company User-ku UserId assign panna koodadhu.
+        //            // UserId = null.
+
+        //            empId =
+        //                companyUser.EmpId;
+
+        //            empCode =
+        //                companyUser.EmpCode ??
+        //                string.Empty;
+
+        //            finalUserName =
+        //                companyUser.FullName ??
+        //                companyUser.Email ??
+        //                string.Empty;
+
+        //            email =
+        //                companyUser.Email ??
+        //                string.Empty;
+
+        //            organizationId =
+        //                companyUser.OrgId ?? 0;
+
+
+        //            // --------------------------------------
+        //            // DEPARTMENT IDs AND NAMES
+        //            // --------------------------------------
+
+        //            if (!string.IsNullOrWhiteSpace(
+        //                    companyUser.DepartmentId))
+        //            {
+        //                departmentIds =
+        //                    companyUser.DepartmentId
+        //                        .Split(
+        //                            ',',
+        //                            StringSplitOptions.RemoveEmptyEntries |
+        //                            StringSplitOptions.TrimEntries)
+        //                        .Where(x => int.TryParse(x, out _))
+        //                        .Select(int.Parse)
+        //                        .Distinct()
+        //                        .ToList();
+
+        //                if (departmentIds.Count > 0)
+        //                {
+        //                    departmentNames =
+        //                        await _commonContext.Departments
+        //                            .AsNoTracking()
+        //                            .Where(d =>
+        //                                d.OrgId == organizationId &&
+        //                                departmentIds.Contains(d.Id))
+        //                            .OrderBy(d => d.Id)
+        //                            .Select(d => d.DepartmentName)
+        //                            .ToListAsync();
+        //                }
+        //            }
+
+
+        //            // --------------------------------------
+        //            // GLOBAL ROLE
+        //            // company_users.PrimaryTitle
+        //            // --------------------------------------
+
+        //            role = "Employee";
+
+
+        //            // --------------------------------------
+        //            // Parse portal_roles
+        //            // --------------------------------------
+
+        //            if (!string.IsNullOrWhiteSpace(
+        //                    companyUser.PortalRoles))
+        //            {
+        //                try
+        //                {
+        //                    using var document =
+        //                        JsonDocument.Parse(
+        //                            companyUser.PortalRoles);
+
+        //                    if (document.RootElement.ValueKind ==
+        //                        JsonValueKind.Object)
+        //                    {
+        //                        foreach (var property in
+        //                                 document.RootElement
+        //                                     .EnumerateObject())
+        //                        {
+        //                            if (property.Value.ValueKind ==
+        //                                JsonValueKind.String)
+        //                            {
+        //                                string portal =
+        //                                    property.Name;
+
+        //                                string? portalRole =
+        //                                    property.Value.GetString();
+
+        //                                if (!string.IsNullOrWhiteSpace(
+        //                                        portalRole))
+        //                                {
+        //                                    portalRoles[portal] =
+        //                                        portalRole;
+
+        //                                    if (!allowedPortals.Any(x =>
+        //                                            x.Equals(
+        //                                                portal,
+        //                                                StringComparison
+        //                                                    .OrdinalIgnoreCase)))
+        //                                    {
+        //                                        allowedPortals.Add(
+        //                                            portal);
+        //                                    }
+        //                                }
+        //                            }
+        //                        }
+        //                    }
+        //                }
+        //                catch
+        //                {
+        //                    // Invalid portal_roles JSON
+        //                }
+        //            }
+        //        }
+
+
+        //        // ==========================================
+        //        // 11. ADMIN USER
+        //        // COMMON DB ONLY
+        //        // ==========================================
+
+        //        if (!companyPasswordValid &&
+        //            adminPasswordValid &&
+        //            adminUser != null)
+        //        {
+        //            userId =
+        //                adminUser.UserId;
+
+        //            empId = 0;
+
+        //            empCode =
+        //                string.Empty;
+
+        //            finalUserName =
+        //                adminUser.UserName ??
+        //                string.Empty;
+
+        //            email =
+        //                adminUser.EMail ??
+        //                string.Empty;
+
+        //            organizationId =
+        //                adminUser.OrgId ?? 0;
+
+        //            companyName =
+        //                adminUser.CompName ??
+        //                string.Empty;
+
+        //            role = "Admin";
+        //        }
+
+
+        //        // ==========================================
+        //        // 12. ORGANIZATION VALIDATION
+        //        // ==========================================
+
+        //        if (organizationId <= 0)
+        //        {
+        //            return Unauthorized(new
+        //            {
+        //                success = false,
+        //                message =
+        //                    "Organization is not assigned to this user."
+        //            });
+        //        }
+
+
+        //        // ==========================================
+        //        // 13. GET ORGANIZATION MODULES
+        //        // COMMON DB
+        //        // ==========================================
+
+        //        var modules =
+        //            await _commonContext.OrganizationModules
+        //                .Where(x =>
+        //                    x.OrgId == organizationId &&
+        //                    x.IsActive)
+        //                .Join(
+        //                    _commonContext.ModuleMasters
+        //                        .Where(x => x.IsActive),
+
+        //                    om => om.ModuleCode,
+
+        //                    mm => mm.ModuleCode,
+
+        //                    (om, mm) => new
+        //                    {
+        //                        mm.ModuleId,
+        //                        mm.ModuleCode,
+        //                        mm.ModuleName
+        //                    })
+        //                .OrderBy(x => x.ModuleId)
+        //                .ToListAsync();
+
+
+        //        // ==========================================
+        //        // 14. ALLOWED MODULES
+        //        // ==========================================
+
+        //        allowedModules =
+        //            modules
+        //                .Select(x => x.ModuleCode)
+        //                .Where(x =>
+        //                    !string.IsNullOrWhiteSpace(x))
+        //                .Distinct(
+        //                    StringComparer.OrdinalIgnoreCase)
+        //                .ToList();
+
+
+        //        // ==========================================
+        //        // 15. ADMIN PORTALS
+        //        // ==========================================
+
+        //        if (!companyPasswordValid &&
+        //            adminPasswordValid &&
+        //            adminUser != null)
+        //        {
+        //            allowedPortals =
+        //                allowedModules.ToList();
+
+        //            portalRoles =
+        //                allowedPortals
+        //                    .ToDictionary(
+        //                        x => x,
+        //                        x => "Admin",
+        //                        StringComparer.OrdinalIgnoreCase);
+        //        }
+
+
+        //        // ==========================================
+        //        // 16. JWT CLAIMS
+        //        // ==========================================
+
+        //        var claims =
+        //            new List<Claim>
+        //            {
+        //        // Subject / Email
+        //        new Claim(
+        //            JwtRegisteredClaimNames.Sub,
+        //            email),
+
+        //        // Organization
+        //        new Claim(
+        //            "orgId",
+        //            organizationId.ToString()),
+
+        //        // GLOBAL ROLE
+        //        new Claim(
+        //            "role",
+        //            role),
+
+        //        new Claim(
+        //            ClaimTypes.Role,
+        //            role),
+
+        //        // Name
+        //        new Claim(
+        //            ClaimTypes.Name,
+        //            finalUserName),
+
+        //        new Claim(
+        //            "name",
+        //            finalUserName),
+
+        //        // Email
+        //        new Claim(
+        //            ClaimTypes.Email,
+        //            email),
+
+        //        // DB TYPE
+        //        new Claim(
+        //            "dbType",
+        //            "SQL Server"),
+
+        //        // APPROVAL STATUS
+        //        new Claim(
+        //            "isApproved",
+        //            "true")
+        //            };
+
+
+        //        // ==========================================
+        //        // 16A. USER ID
+        //        // Only UserMaster login
+        //        // ==========================================
+
+        //        if (userId.HasValue && userId.Value > 0)
+        //        {
+        //            claims.Add(
+        //                new Claim(
+        //                    "userId",
+        //                    userId.Value.ToString()));
+        //        }
+
+
+        //        // ==========================================
+        //        // 16B. EMPLOYEE ID
+        //        // ==========================================
+
+        //        if (empId > 0)
+        //        {
+        //            claims.Add(
+        //                new Claim(
+        //                    "emp_id",
+        //                    empId.ToString()));
+
+        //            claims.Add(
+        //                new Claim(
+        //                    "EmpId",
+        //                    empId.ToString()));
+        //        }
+
+
+        //        // ==========================================
+        //        // 16C. DEPARTMENT IDs AND NAMES IN JWT
+        //        // ==========================================
+
+        //        if (departmentIds != null &&
+        //            departmentIds.Count > 0)
+        //        {
+        //            claims.Add(
+        //                new Claim(
+        //                    "department_id",
+        //                    JsonSerializer.Serialize(departmentIds)));
+
+        //            claims.Add(
+        //                new Claim(
+        //                    "department_name",
+        //                    JsonSerializer.Serialize(departmentNames)));
+        //        }
+
+
+        //        // ==========================================
+        //        // 16D. EMPLOYEE CODE
+        //        // ==========================================
+
+        //        if (!string.IsNullOrWhiteSpace(empCode))
+        //        {
+        //            claims.Add(
+        //                new Claim(
+        //                    "emp_code",
+        //                    empCode));
+
+        //            claims.Add(
+        //                new Claim(
+        //                    "EmpCode",
+        //                    empCode));
+        //        }
+
+
+        //        // ==========================================
+        //        // 16E. MODULES
+        //        // ==========================================
+
+        //        if (allowedModules.Count > 0)
+        //        {
+        //            claims.Add(
+        //                new Claim(
+        //                    "modules",
+        //                    string.Join(
+        //                        ",",
+        //                        allowedModules)));
+        //        }
+
+
+        //        // ==========================================
+        //        // 16F. ALLOWED PORTALS
+        //        // ==========================================
+
+        //        foreach (var portal in
+        //                 allowedPortals.Distinct(
+        //                     StringComparer.OrdinalIgnoreCase))
+        //        {
+        //            claims.Add(
+        //                new Claim(
+        //                    "allowed_portals",
+        //                    portal));
+        //        }
+
+
+        //        // ==========================================
+        //        // 16G. PORTAL ROLES
+        //        // ==========================================
+
+        //        if (portalRoles.Count > 0)
+        //        {
+        //            claims.Add(
+        //                new Claim(
+        //                    "portal_roles",
+        //                    JsonSerializer.Serialize(
+        //                        portalRoles)));
+        //        }
+
+
+        //        // ==========================================
+        //        // 16H. COMPANY
+        //        // ==========================================
+
+        //        if (!string.IsNullOrWhiteSpace(companyName))
+        //        {
+        //            claims.Add(
+        //                new Claim(
+        //                    "company",
+        //                    companyName));
+        //        }
+
+
+        //        // ==========================================
+        //        // 17. JWT CONFIG
+        //        // ==========================================
+
+        //        var jwtKey =
+        //            _configuration["Jwt:Key"];
+
+        //        if (string.IsNullOrWhiteSpace(jwtKey))
+        //        {
+        //            return StatusCode(500, new
+        //            {
+        //                success = false,
+        //                message =
+        //                    "JWT Key is not configured."
+        //            });
+        //        }
+
+
+        //        var key =
+        //            new SymmetricSecurityKey(
+        //                Encoding.UTF8.GetBytes(jwtKey));
+
+
+        //        var credentials =
+        //            new SigningCredentials(
+        //                key,
+        //                SecurityAlgorithms.HmacSha256);
+
+
+        //        // ==========================================
+        //        // 18. CREATE TOKEN
+        //        // ==========================================
+
+        //        var token =
+        //            new JwtSecurityToken(
+        //                issuer:
+        //                    _configuration["Jwt:Issuer"],
+
+        //                audience:
+        //                    _configuration["Jwt:Audience"],
+
+        //                claims:
+        //                    claims,
+
+        //                expires:
+        //                    DateTime.Now.AddDays(1),
+
+        //                signingCredentials:
+        //                    credentials);
+
+
+        //        var jwtToken =
+        //            new JwtSecurityTokenHandler()
+        //                .WriteToken(token);
+
+
+        //        // ==========================================
+        //        // 19. FINAL RESPONSE
+        //        // ==========================================
+
+        //        return Ok(new
+        //        {
+        //            success = true,
+
+        //            token = jwtToken,
+
+        //            userId = userId,
+
+        //            empId = empId,
+
+        //            empCode = empCode,
+
+        //            userName = finalUserName,
+
+        //            email = email,
+
+        //            role = role,
+
+        //            companyName = companyName,
+
+        //            orgId = organizationId,
+
+        //            allowedModules = allowedModules,
+
+        //            allowedPortals = allowedPortals,
+
+        //            portalRoles = portalRoles,
+
+
+        //            // --------------------------------------
+        //            // Employee details
+        //            // COMMON DB ONLY
+        //            // --------------------------------------
+
+        //            employee = new
+        //            {
+        //                EmpId = empId,
+
+        //                EmployeeCode = empCode,
+
+        //                FullName = finalUserName,
+
+        //                EmailId = email,
+
+        //                DepartmentId = departmentIds,
+
+        //                DepartmentName = departmentNames,
+
+        //                ReportingManagerId =
+        //                    reportingManagerId,
+
+        //                ReportingManager_code =
+        //                    reportingManagerCode,
+
+        //                ReportingManager_name =
+        //                    reportingManagerName
+        //            },
+
+        //            message = "Login successful"
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return StatusCode(500, new
+        //        {
+        //            success = false,
+        //            message = "An error occurred during login.",
+        //            error = ex.Message,
+        //            innerError = ex.InnerException?.Message,
+        //            stackTrace = ex.StackTrace
+        //        });
+        //    }
+        //}
+
         [AllowAnonymous]
         [HttpPost("login")]
         public async Task<IActionResult> Login(
-            [FromQuery] string userName,
-            [FromQuery] string password)
+        [FromQuery] string userName,
+        [FromQuery] string password)
         {
             try
             {
@@ -80,36 +819,32 @@ namespace HRPortal.API.Controllers
 
 
                 // ==========================================
-                // 2. CHECK company_users - COMMON DB
+                // 2. CHECK COMPANY USER
                 // ==========================================
 
                 var companyUser =
                     await _commonContext.CompanyUsers
                         .FirstOrDefaultAsync(x =>
                             (x.Email != null &&
-                             x.Email.ToLower() ==
-                                 loginValue.ToLower())
+                             x.Email.ToLower() == loginValue.ToLower())
                             ||
                             (x.EmpCode != null &&
-                             x.EmpCode.ToLower() ==
-                                 loginValue.ToLower())
+                             x.EmpCode.ToLower() == loginValue.ToLower())
                         );
 
 
                 // ==========================================
-                // 3. CHECK user_admin - COMMON DB
+                // 3. CHECK ADMIN USER
                 // ==========================================
 
                 var adminUser =
                     await _commonContext.UsersMaster
                         .FirstOrDefaultAsync(x =>
                             (x.EMail != null &&
-                             x.EMail.ToLower() ==
-                                 loginValue.ToLower())
+                             x.EMail.ToLower() == loginValue.ToLower())
                             ||
                             (x.UserName != null &&
-                             x.UserName.ToLower() ==
-                                 loginValue.ToLower())
+                             x.UserName.ToLower() == loginValue.ToLower())
                         );
 
 
@@ -117,8 +852,7 @@ namespace HRPortal.API.Controllers
                 // 4. USER NOT FOUND
                 // ==========================================
 
-                if (companyUser == null &&
-                    adminUser == null)
+                if (companyUser == null && adminUser == null)
                 {
                     return Unauthorized(new
                     {
@@ -135,11 +869,6 @@ namespace HRPortal.API.Controllers
                 bool companyPasswordValid = false;
                 bool adminPasswordValid = false;
 
-
-                // ------------------------------------------
-                // COMPANY USER PASSWORD
-                // ------------------------------------------
-
                 if (companyUser != null)
                 {
                     companyPasswordValid =
@@ -147,11 +876,6 @@ namespace HRPortal.API.Controllers
                             password,
                             companyUser.Password);
                 }
-
-
-                // ------------------------------------------
-                // ADMIN USER PASSWORD
-                // ------------------------------------------
 
                 if (adminUser != null)
                 {
@@ -161,13 +885,7 @@ namespace HRPortal.API.Controllers
                             adminUser.Password);
                 }
 
-
-                // ==========================================
-                // 6. INVALID PASSWORD
-                // ==========================================
-
-                if (!companyPasswordValid &&
-                    !adminPasswordValid)
+                if (!companyPasswordValid && !adminPasswordValid)
                 {
                     return Unauthorized(new
                     {
@@ -178,10 +896,10 @@ namespace HRPortal.API.Controllers
 
 
                 // ==========================================
-                // 7. COMMON VARIABLES
+                // 6. COMMON VARIABLES
                 // ==========================================
 
-                int userId = 0;
+                int? userId = null;
                 int empId = 0;
                 int organizationId = 0;
 
@@ -191,9 +909,13 @@ namespace HRPortal.API.Controllers
                 string role = "Employee";
                 string companyName = string.Empty;
 
+                // NEW: BRANCH VARIABLES
+                int? branchId = null;
+                string? branchName = null;
+
 
                 // ==========================================
-                // DEPARTMENT VARIABLES
+                // 7. DEPARTMENT VARIABLES
                 // ==========================================
 
                 List<int> departmentIds = new();
@@ -204,11 +926,9 @@ namespace HRPortal.API.Controllers
                 // 8. MODULE VARIABLES
                 // ==========================================
 
-                var allowedModules =
-                    new List<string>();
+                var allowedModules = new List<string>();
 
-                var allowedPortals =
-                    new List<string>();
+                var allowedPortals = new List<string>();
 
                 var portalRoles =
                     new Dictionary<string, string>(
@@ -228,45 +948,48 @@ namespace HRPortal.API.Controllers
 
                 // ==========================================
                 // 10. COMPANY USER
-                // COMMON DB ONLY
                 // ==========================================
 
-                if (companyPasswordValid &&
-                    companyUser != null)
+                if (companyPasswordValid && companyUser != null)
                 {
-                    // --------------------------------------
-                    // Basic details from company_users
-                    // --------------------------------------
+                    empId = companyUser.EmpId;
 
-                    userId =
-                        companyUser.EmpId;
-
-                    empId =
-                        companyUser.EmpId;
-
-                    empCode =
-                        companyUser.EmpCode ??
-                        string.Empty;
+                    empCode = companyUser.EmpCode ?? string.Empty;
 
                     finalUserName =
                         companyUser.FullName ??
                         companyUser.Email ??
                         string.Empty;
 
-                    email =
-                        companyUser.Email ??
-                        string.Empty;
+                    email = companyUser.Email ?? string.Empty;
 
-                    organizationId =
-                        companyUser.OrgId ?? 0;
+                    organizationId = companyUser.OrgId ?? 0;
+
+
+                    // --------------------------------------
+                    // BRANCH DETAILS
+                    // --------------------------------------
+
+                    branchId = companyUser.BranchId;
+
+                    if (branchId.HasValue && branchId.Value > 0)
+                    {
+                        branchName =
+                            await _commonContext.Branches
+                                .AsNoTracking()
+                                .Where(x =>
+                                    x.BranchId == branchId.Value &&
+                                    x.OrgId == organizationId)
+                                .Select(x => x.BranchName)
+                                .FirstOrDefaultAsync();
+                    }
 
 
                     // --------------------------------------
                     // DEPARTMENT IDs AND NAMES
                     // --------------------------------------
 
-                    if (!string.IsNullOrWhiteSpace(
-                            companyUser.DepartmentId))
+                    if (!string.IsNullOrWhiteSpace(companyUser.DepartmentId))
                     {
                         departmentIds =
                             companyUser.DepartmentId
@@ -296,66 +1019,52 @@ namespace HRPortal.API.Controllers
 
                     // --------------------------------------
                     // GLOBAL ROLE
-                    // company_users.PrimaryTitle
                     // --------------------------------------
 
-                    role =
-                        !string.IsNullOrWhiteSpace(
-                            companyUser.PrimaryTitle)
-                        ? companyUser.PrimaryTitle
-                        : "Employee";
+                    role = "Employee";
 
 
                     // --------------------------------------
-                    // Parse portal_roles
+                    // PARSE PORTAL ROLES
                     // --------------------------------------
 
-                    if (!string.IsNullOrWhiteSpace(
-                            companyUser.PortalRoles))
+                    if (!string.IsNullOrWhiteSpace(companyUser.PortalRoles))
                     {
                         try
                         {
                             using var document =
-                                JsonDocument.Parse(
-                                    companyUser.PortalRoles);
+                                JsonDocument.Parse(companyUser.PortalRoles);
 
                             if (document.RootElement.ValueKind ==
                                 JsonValueKind.Object)
                             {
                                 foreach (var property in
-                                         document.RootElement
-                                             .EnumerateObject())
+                                         document.RootElement.EnumerateObject())
                                 {
                                     if (property.Value.ValueKind ==
                                         JsonValueKind.String)
                                     {
-                                        string portal =
-                                            property.Name;
+                                        string portal = property.Name;
 
                                         string? portalRole =
                                             property.Value.GetString();
 
-                                        if (!string.IsNullOrWhiteSpace(
-                                                portalRole))
+                                        if (!string.IsNullOrWhiteSpace(portalRole))
                                         {
-                                            portalRoles[portal] =
-                                                portalRole;
+                                            portalRoles[portal] = portalRole;
 
                                             if (!allowedPortals.Any(x =>
                                                     x.Equals(
                                                         portal,
-                                                        StringComparison
-                                                            .OrdinalIgnoreCase)))
+                                                        StringComparison.OrdinalIgnoreCase)))
                                             {
-                                                allowedPortals.Add(
-                                                    portal);
+                                                allowedPortals.Add(portal);
                                             }
                                         }
                                     }
                                 }
                             }
                         }
-
                         catch
                         {
                             // Invalid portal_roles JSON
@@ -363,39 +1072,34 @@ namespace HRPortal.API.Controllers
                     }
                 }
 
+
                 // ==========================================
                 // 11. ADMIN USER
-                // COMMON DB ONLY
                 // ==========================================
 
                 if (!companyPasswordValid &&
                     adminPasswordValid &&
                     adminUser != null)
                 {
-                    userId =
-                        adminUser.UserId;
+                    userId = adminUser.UserId;
 
                     empId = 0;
 
-                    empCode =
-                        string.Empty;
+                    empCode = string.Empty;
 
-                    finalUserName =
-                        adminUser.UserName ??
-                        string.Empty;
+                    finalUserName = adminUser.UserName ?? string.Empty;
 
-                    email =
-                        adminUser.EMail ??
-                        string.Empty;
+                    email = adminUser.EMail ?? string.Empty;
 
-                    organizationId =
-                        adminUser.OrgId ?? 0;
+                    organizationId = adminUser.OrgId ?? 0;
 
-                    companyName =
-                        adminUser.CompName ??
-                        string.Empty;
+                    companyName = adminUser.CompName ?? string.Empty;
 
                     role = "Admin";
+
+                    // Admin-ku branch assignment illa
+                    branchId = null;
+                    branchName = null;
                 }
 
 
@@ -408,24 +1112,24 @@ namespace HRPortal.API.Controllers
                     return Unauthorized(new
                     {
                         success = false,
-                        message =
-                            "Organization is not assigned to this user."
+                        message = "Organization is not assigned to this user."
                     });
                 }
 
 
                 // ==========================================
                 // 13. GET ORGANIZATION MODULES
-                // COMMON DB
                 // ==========================================
 
                 var modules =
                     await _commonContext.OrganizationModules
+                        .AsNoTracking()
                         .Where(x =>
                             x.OrgId == organizationId &&
                             x.IsActive)
                         .Join(
                             _commonContext.ModuleMasters
+                                .AsNoTracking()
                                 .Where(x => x.IsActive),
 
                             om => om.ModuleCode,
@@ -449,10 +1153,8 @@ namespace HRPortal.API.Controllers
                 allowedModules =
                     modules
                         .Select(x => x.ModuleCode)
-                        .Where(x =>
-                            !string.IsNullOrWhiteSpace(x))
-                        .Distinct(
-                            StringComparer.OrdinalIgnoreCase)
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
                         .ToList();
 
 
@@ -464,198 +1166,246 @@ namespace HRPortal.API.Controllers
                     adminPasswordValid &&
                     adminUser != null)
                 {
-                    allowedPortals =
-                        allowedModules.ToList();
+                    allowedPortals = allowedModules.ToList();
 
                     portalRoles =
-                        allowedPortals
-                            .ToDictionary(
-                                x => x,
-                                x => "Admin",
-                                StringComparer.OrdinalIgnoreCase);
+                        allowedPortals.ToDictionary(
+                            x => x,
+                            x => "Admin",
+                            StringComparer.OrdinalIgnoreCase);
                 }
 
 
                 // ==========================================
-                // 16. JWT CLAIMS
+                // 16. GET SYSTEM ROLES AND PERMISSIONS
                 // ==========================================
 
-                var claims =
-                    new List<Claim>
+                var portalRolePermissions =
+                    new Dictionary<string, object>(
+                        StringComparer.OrdinalIgnoreCase);
+
+
+                if (portalRoles.Count > 0)
+                {
+                    var systemRoles =
+                        await _commonContext.SystemRoles
+                            .AsNoTracking()
+                            .Where(x => x.IsActive)
+                            .ToListAsync();
+
+
+                    foreach (var portal in portalRoles)
                     {
-                // Subject / Email
-                new Claim(
-                    JwtRegisteredClaimNames.Sub,
-                    email),
+                        string portalId = portal.Key;
+                        string portalRoleName = portal.Value;
 
-                // User ID
-                new Claim(
-                    "userId",
-                    userId.ToString()),
 
-                // Organization
-                new Claim(
-                    "orgId",
-                    organizationId.ToString()),
+                        var systemRole =
+                            systemRoles.FirstOrDefault(x =>
+                                x.PortalId.Equals(
+                                    portalId,
+                                    StringComparison.OrdinalIgnoreCase)
+                                &&
+                                x.RoleName.Equals(
+                                    portalRoleName,
+                                    StringComparison.OrdinalIgnoreCase));
 
-                // GLOBAL ROLE
-                new Claim(
-                    "role",
-                    role),
 
-                new Claim(
-                    ClaimTypes.Role,
-                    role),
+                        List<string> permissions = new();
 
-                // Name
-                new Claim(
-                    ClaimTypes.Name,
-                    finalUserName),
 
-                new Claim(
-                    "name",
-                    finalUserName),
+                        if (systemRole != null)
+                        {
+                            permissions =
+                                await _commonContext.RolePermissions
+                                    .AsNoTracking()
+                                    .Where(x =>
+                                        x.RoleId == systemRole.Id &&
+                                        x.PortalId == portalId)
+                                    .Select(x => x.PermissionName)
+                                    .Distinct()
+                                    .ToListAsync();
+                        }
 
-                // Email
-                new Claim(
-                    ClaimTypes.Email,
-                    email),
 
-                // DB TYPE
-                new Claim(
-                    "dbType",
-                    "SQL Server"),
-
-                // APPROVAL STATUS
-                new Claim(
-                    "isApproved",
-                    "true")
-                    };
+                        portalRolePermissions[portalId] = new
+                        {
+                            roleName = portalRoleName,
+                            permissions = permissions
+                        };
+                    }
+                }
 
 
                 // ==========================================
-                // 16A. EMPLOYEE ID
+                // 17. JWT CLAIMS
+                // ==========================================
+
+                var claims = new List<Claim>
+        {
+            new Claim(
+                JwtRegisteredClaimNames.Sub,
+                email),
+
+            new Claim(
+                "orgId",
+                organizationId.ToString()),
+
+            new Claim(
+                "role",
+                role),
+
+            new Claim(
+                ClaimTypes.Role,
+                role),
+
+            new Claim(
+                ClaimTypes.Name,
+                finalUserName),
+
+            new Claim(
+                "name",
+                finalUserName),
+
+            new Claim(
+                ClaimTypes.Email,
+                email),
+
+            new Claim(
+                "dbType",
+                "SQL Server"),
+
+            new Claim(
+                "isApproved",
+                "true")
+        };
+
+
+                // ==========================================
+                // 17A. USER ID
+                // ==========================================
+
+                if (userId.HasValue && userId.Value > 0)
+                {
+                    claims.Add(new Claim(
+                        "userId",
+                        userId.Value.ToString()));
+                }
+
+
+                // ==========================================
+                // 17B. EMPLOYEE ID
                 // ==========================================
 
                 if (empId > 0)
                 {
-                    claims.Add(
-                        new Claim(
-                            "emp_id",
-                            empId.ToString()));
+                    claims.Add(new Claim(
+                        "emp_id",
+                        empId.ToString()));
 
-                    claims.Add(
-                        new Claim(
-                            "EmpId",
-                            empId.ToString()));
+                    claims.Add(new Claim(
+                        "EmpId",
+                        empId.ToString()));
                 }
 
+
                 // ==========================================
-                // 16A.1 DEPARTMENT IDs AND NAMES IN JWT
+                // 17C. DEPARTMENT DETAILS
                 // ==========================================
 
-                if (departmentIds != null && departmentIds.Count > 0)
+                if (departmentIds.Count > 0)
                 {
-                    claims.Add(
-                        new Claim(
-                            "department_id",
-                            JsonSerializer.Serialize(departmentIds)));
+                    claims.Add(new Claim(
+                        "department_id",
+                        JsonSerializer.Serialize(departmentIds)));
 
-                    claims.Add(
-                        new Claim(
-                            "department_name",
-                            JsonSerializer.Serialize(departmentNames)));
+                    claims.Add(new Claim(
+                        "department_name",
+                        JsonSerializer.Serialize(departmentNames)));
                 }
 
+
                 // ==========================================
-                // 16B. EMPLOYEE CODE
+                // 17D. EMPLOYEE CODE
                 // ==========================================
 
                 if (!string.IsNullOrWhiteSpace(empCode))
                 {
-                    claims.Add(
-                        new Claim(
-                            "emp_code",
-                            empCode));
+                    claims.Add(new Claim(
+                        "emp_code",
+                        empCode));
 
-                    claims.Add(
-                        new Claim(
-                            "EmpCode",
-                            empCode));
+                    claims.Add(new Claim(
+                        "EmpCode",
+                        empCode));
                 }
 
 
                 // ==========================================
-                // 16C. MODULES
+                // 17E. MODULES
                 // ==========================================
 
                 if (allowedModules.Count > 0)
                 {
-                    claims.Add(
-                        new Claim(
-                            "modules",
-                            string.Join(
-                                ",",
-                                allowedModules)));
+                    claims.Add(new Claim(
+                        "modules",
+                        string.Join(",", allowedModules)));
                 }
 
 
                 // ==========================================
-                // 16D. ALLOWED PORTALS
+                // 17F. ALLOWED PORTALS
                 // ==========================================
 
-                foreach (var portal in
-                         allowedPortals.Distinct(
+                foreach (var portal in allowedPortals.Distinct(
                              StringComparer.OrdinalIgnoreCase))
                 {
-                    claims.Add(
-                        new Claim(
-                            "allowed_portals",
-                            portal));
+                    claims.Add(new Claim(
+                        "allowed_portals",
+                        portal));
                 }
 
 
                 // ==========================================
-                // 16E. PORTAL ROLES
-                // ==========================================
-
-                if (portalRoles.Count > 0)
-                {
-                    claims.Add(
-                        new Claim(
-                            "portal_roles",
-                            JsonSerializer.Serialize(
-                                portalRoles)));
-                }
-
-
-                // ==========================================
-                // 16F. COMPANY
+                // 17G. COMPANY
                 // ==========================================
 
                 if (!string.IsNullOrWhiteSpace(companyName))
                 {
-                    claims.Add(
-                        new Claim(
-                            "company",
-                            companyName));
+                    claims.Add(new Claim(
+                        "company",
+                        companyName));
                 }
 
 
                 // ==========================================
-                // 17. JWT CONFIG
+                // 17H. BRANCH DETAILS
                 // ==========================================
 
-                var jwtKey =
-                    _configuration["Jwt:Key"];
+                if (branchId.HasValue && branchId.Value > 0)
+                {
+                    claims.Add(new Claim(
+                        "BranchId",
+                        branchId.Value.ToString()));
+
+                    claims.Add(new Claim(
+                        "BranchName",
+                        branchName ?? string.Empty));
+                }
+
+
+                // ==========================================
+                // 18. JWT CONFIG
+                // ==========================================
+
+                var jwtKey = _configuration["Jwt:Key"];
 
                 if (string.IsNullOrWhiteSpace(jwtKey))
                 {
                     return StatusCode(500, new
                     {
                         success = false,
-                        message =
-                            "JWT Key is not configured."
+                        message = "JWT Key is not configured."
                     });
                 }
 
@@ -672,26 +1422,36 @@ namespace HRPortal.API.Controllers
 
 
                 // ==========================================
-                // 18. CREATE TOKEN
+                // 19. CREATE TOKEN
                 // ==========================================
 
                 var token =
                     new JwtSecurityToken(
-                        issuer:
-                            _configuration["Jwt:Issuer"],
+                        issuer: _configuration["Jwt:Issuer"],
 
-                        audience:
-                            _configuration["Jwt:Audience"],
+                        audience: _configuration["Jwt:Audience"],
 
-                        claims:
-                            claims,
+                        claims: claims,
 
-                        expires:
-                            DateTime.Now.AddDays(1),
+                        expires: DateTime.Now.AddDays(1),
 
-                        signingCredentials:
-                            credentials);
+                        signingCredentials: credentials);
 
+
+                // ==========================================
+                // 19A. ADD JSON OBJECTS TO JWT PAYLOAD
+                // ==========================================
+
+                token.Payload["portal_roles"] =
+                    JsonSerializer.SerializeToElement(portalRoles);
+
+                token.Payload["portal_role_permissions"] =
+                    JsonSerializer.SerializeToElement(portalRolePermissions);
+
+
+                // ==========================================
+                // GENERATE JWT
+                // ==========================================
 
                 var jwtToken =
                     new JwtSecurityTokenHandler()
@@ -699,7 +1459,7 @@ namespace HRPortal.API.Controllers
 
 
                 // ==========================================
-                // 19. FINAL RESPONSE
+                // 20. FINAL RESPONSE
                 // ==========================================
 
                 return Ok(new
@@ -724,16 +1484,21 @@ namespace HRPortal.API.Controllers
 
                     orgId = organizationId,
 
+                    // NEW BRANCH DETAILS
+                    branchId = branchId,
+                    branchName = branchName,
+
                     allowedModules = allowedModules,
 
                     allowedPortals = allowedPortals,
 
                     portalRoles = portalRoles,
 
+                    portalRolePermissions = portalRolePermissions,
+
 
                     // --------------------------------------
-                    // Employee details
-                    // COMMON DB ONLY
+                    // EMPLOYEE DETAILS
                     // --------------------------------------
 
                     employee = new
@@ -746,20 +1511,20 @@ namespace HRPortal.API.Controllers
 
                         EmailId = email,
 
-                        // NEW: Department IDs
                         DepartmentId = departmentIds,
 
-                        // NEW: Department names
                         DepartmentName = departmentNames,
 
-                        ReportingManagerId =
-                            reportingManagerId,
+                        ReportingManagerId = reportingManagerId,
 
-                        ReportingManager_code =
-                            reportingManagerCode,
+                        ReportingManager_code = reportingManagerCode,
 
-                        ReportingManager_name =
-                            reportingManagerName
+                        ReportingManager_name = reportingManagerName,
+
+                        // NEW BRANCH DETAILS
+                        BranchId = branchId,
+
+                        BranchName = branchName
                     },
 
                     message = "Login successful"
@@ -777,9 +1542,10 @@ namespace HRPortal.API.Controllers
                 });
             }
         }
+
         private async Task<IActionResult> CreateCommonLoginResponseAsync(
-    CompanyUser? companyUser,
-    UsersMaster? adminUser)
+        CompanyUser? companyUser,
+        UsersMaster? adminUser)
         {
             try
             {
@@ -792,10 +1558,15 @@ namespace HRPortal.API.Controllers
                 string role;
                 string companyName;
 
+                // BRANCH VARIABLES
+                int? branchId = null;
+                string? branchName = null;
+
                 List<string> allowedModules;
                 List<string> allowedPortals;
 
                 Dictionary<string, string> portalRoles;
+
 
                 // ==========================================
                 // COMPANY USER
@@ -819,30 +1590,64 @@ namespace HRPortal.API.Controllers
 
                     companyName = string.Empty;
 
-                    // Dynamic portal roles
+
+                    // --------------------------------------
+                    // BRANCH DETAILS
+                    // --------------------------------------
+
+                    branchId = companyUser.BranchId;
+
+                    if (branchId.HasValue && branchId.Value > 0)
+                    {
+                        branchName =
+                            await _commonContext.Branches
+                                .AsNoTracking()
+                                .Where(x =>
+                                    x.BranchId == branchId.Value &&
+                                    x.OrgId == orgId)
+                                .Select(x => x.BranchName)
+                                .FirstOrDefaultAsync();
+                    }
+
+
+                    // --------------------------------------
+                    // DYNAMIC PORTAL ROLES
+                    // --------------------------------------
+
                     portalRoles =
                         ParsePortalRoles(companyUser.PortalRoles);
 
-                    // Dynamic portals
+
+                    // --------------------------------------
+                    // DYNAMIC PORTALS
+                    // --------------------------------------
+
                     allowedPortals =
                         portalRoles.Keys
                             .OrderBy(x => x)
                             .ToList();
 
-                    // Dynamic modules
+
+                    // --------------------------------------
+                    // DYNAMIC MODULES
+                    // --------------------------------------
+
                     allowedModules =
                         ParseModuleList(
                             companyUser.ErpCustomModules);
 
-                    // If no module list is available,
-                    // use portal names
+
                     if (allowedModules.Count == 0)
                     {
                         allowedModules =
                             allowedPortals.ToList();
                     }
 
-                    // No hardcoded portal name
+
+                    // --------------------------------------
+                    // ROLE
+                    // --------------------------------------
+
                     role =
                         portalRoles.Values.FirstOrDefault()
                         ?? "Employee";
@@ -882,7 +1687,12 @@ namespace HRPortal.API.Controllers
                     portalRoles =
                         new Dictionary<string, string>(
                             StringComparer.OrdinalIgnoreCase);
+
+                    // Admin-ku branch assignment illa
+                    branchId = null;
+                    branchName = null;
                 }
+
 
                 // ==========================================
                 // ORGANIZATION CHECK
@@ -897,6 +1707,7 @@ namespace HRPortal.API.Controllers
                             "Organization is not assigned to this user."
                     });
                 }
+
 
                 // ==========================================
                 // JWT CLAIMS
@@ -929,6 +1740,11 @@ namespace HRPortal.API.Controllers
                 role)
         };
 
+
+                // ==========================================
+                // EMPLOYEE ID
+                // ==========================================
+
                 if (empId > 0)
                 {
                     claims.Add(
@@ -937,13 +1753,34 @@ namespace HRPortal.API.Controllers
                             empId.ToString()));
                 }
 
+
+                // ==========================================
+                // COMPANY
+                // ==========================================
+
                 if (!string.IsNullOrWhiteSpace(companyName))
                 {
-                    claims.Add(
-                        new Claim(
-                            "company",
-                            companyName));
+                    claims.Add(new Claim(
+                        "company",
+                        companyName));
                 }
+
+
+                // ==========================================
+                // BRANCH DETAILS
+                // ==========================================
+
+                if (branchId.HasValue && branchId.Value > 0)
+                {
+                    claims.Add(new Claim(
+                        "BranchId",
+                        branchId.Value.ToString()));
+
+                    claims.Add(new Claim(
+                        "BranchName",
+                        branchName ?? string.Empty));
+                }
+
 
                 // ==========================================
                 // JWT CONFIG
@@ -964,6 +1801,7 @@ namespace HRPortal.API.Controllers
                     };
                 }
 
+
                 var key =
                     new SymmetricSecurityKey(
                         Encoding.UTF8.GetBytes(jwtKey));
@@ -972,6 +1810,7 @@ namespace HRPortal.API.Controllers
                     new SigningCredentials(
                         key,
                         SecurityAlgorithms.HmacSha256);
+
 
                 // ==========================================
                 // CREATE TOKEN
@@ -993,9 +1832,11 @@ namespace HRPortal.API.Controllers
                         signingCredentials:
                             credentials);
 
+
                 var jwtToken =
                     new JwtSecurityTokenHandler()
                         .WriteToken(token);
+
 
                 // ==========================================
                 // FINAL RESPONSE
@@ -1022,6 +1863,10 @@ namespace HRPortal.API.Controllers
                     companyName = companyName,
 
                     orgId = orgId,
+
+                    // NEW BRANCH DETAILS
+                    branchId = branchId,
+                    branchName = branchName,
 
                     allowedModules = allowedModules,
 
@@ -1716,194 +2561,8 @@ namespace HRPortal.API.Controllers
                 });
             }
         }
-        // HR-ADMIN profile update
-        [Authorize]
-        [HttpPut("update-profile/{id}")]
-        public async Task<IActionResult> UpdateProfile(int id, HrAdmin updated)
-        {
-            var hr = await _context.HrAdmins.FindAsync(id);
 
-            if (hr == null)
-                return NotFound();
 
-            hr.empcode = updated.empcode;
-            hr.PhoneNumber = updated.PhoneNumber;
-
-            await _context.SaveChangesAsync();
-
-            return Ok("Profile Updated");
-
-        }
-
-        // all employee dashboard la display pannum Muthu
-        //[Authorize]
-        //[HttpGet]
-        //public async Task<IActionResult> GetEmployees()
-        //{
-        //    try
-        //    {
-        //        var orgIdClaim = User.FindFirst("OrganizationId")?.Value;
-
-        //        int organizationId = Convert.ToInt32(orgIdClaim);
-
-        //        var employees = await (
-        //            from e in _context.EmployeeMasters
-
-        //            join d in _context.Designations
-        //                on e.DesignationId equals d.Id into desigJoin
-        //            from d in desigJoin.DefaultIfEmpty()
-
-        //            join dept in _context.Department_Master
-        //                on e.DepartmentId equals dept.DepartmentId into deptJoin
-        //            from dept in deptJoin.DefaultIfEmpty()
-
-        //            where e.OrganizationId == organizationId
-
-        //            select new
-        //            {
-        //                empId = e.EmpId,
-
-        //                organizationId = e.OrganizationId,
-
-        //                employeeCode = e.EmployeeCode,
-
-        //                fullName = e.FullName,
-
-        //                emailId = e.EmailId,
-
-        //                phone = e.Phone,
-
-        //                departmentId = e.DepartmentId,
-
-        //                departmentName = dept != null
-        //                    ? dept.DepartmentName
-        //                    : null,
-
-        //                designationId = e.DesignationId,
-
-        //                designationName = d != null
-        //                    ? d.Name
-        //                    : null,
-
-        //                dateOfJoining = e.DateOfJoining
-        //            }
-
-        //        ).ToListAsync();
-
-        //        return Ok(employees);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return StatusCode(500, new
-        //        {
-        //            message = "An error occurred while fetching employees",
-        //            error = ex.Message
-        //        });
-        //    }
-        //}
-
-        //[HttpGet]
-        //public async Task<IActionResult> GetEmployees() //Dhanush
-        //{
-        //    try
-        //    {
-        //        var employees = await (
-        //    from e in _context.EmployeeMasters
-
-        //    join d in _context.Designations
-        //        on e.DesignationId equals d.Id into desigJoin
-        //    from d in desigJoin.DefaultIfEmpty()
-
-        //    join dept in _context.Department_Master
-        //        on e.DepartmentId equals dept.DepartmentId into deptJoin
-        //    from dept in deptJoin.DefaultIfEmpty()
-
-        //    select new
-        //    {
-        //        empId = e.EmpId,
-        //        employeeCode = e.EmployeeCode,
-        //        fullName = e.FullName,
-        //        emailId = e.EmailId,
-
-        //        departmentId = e.DepartmentId,
-
-        //        department = dept != null ? dept.DepartmentName : null,   // ✅ department name
-
-        //        designationId = e.DesignationId,
-        //        designation = d != null ? d.Name : null,        // ✅ designation name
-
-        //        dateOfJoining = e.DateOfJoining
-        //    }
-        //).ToListAsync();
-
-        //        return Ok(employees);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return StatusCode(500, new
-        //        {
-        //            message = "An error occurred while fetching employees",
-        //            error = ex.Message
-        //        });
-        //    }
-        //}
-
-        //[Authorize]
-        //[HttpGet("employees")]
-        //public async Task<IActionResult> GetEmployees()
-        //{
-        //    try
-        //    {
-        //        var orgIdClaim = User.FindFirst("orgId")?.Value;
-
-        //        if (string.IsNullOrEmpty(orgIdClaim))
-        //        {
-        //            return Unauthorized(new
-        //            {
-        //                success = false,
-        //                message = "orgId not found in token."
-        //            });
-        //        }
-
-        //        int organizationId = int.Parse(orgIdClaim);
-
-        //        var employees = await _coo.EmployeeMasters
-        //            .Where(x =>
-        //                x.OrganizationId == organizationId &&
-        //                x.IsActive)
-        //            .Select(x => new
-        //            {
-        //                empId = x.EmpId,
-        //                employeeCode = x.EmployeeCode,
-        //                fullName = x.FullName,
-        //                emailId = x.EmailId,
-        //                phone = x.Phone,
-        //                departmentId = x.DepartmentId,
-        //                designationId = x.DesignationId,
-        //                roleId = x.RoleId,
-        //                reportingManagerId = x.ReportingManagerId,
-        //                dateOfJoining = x.DateOfJoining,
-        //                isActive = x.IsActive
-        //            })
-        //            .OrderBy(x => x.fullName)
-        //            .ToListAsync();
-
-        //        return Ok(new
-        //        {
-        //            success = true,
-        //            data = employees
-        //        });
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return StatusCode(500, new
-        //        {
-        //            success = false,
-        //            message = "Error while fetching employees.",
-        //            error = ex.Message
-        //        });
-        //    }
-        //}
 
 
         [Authorize]
@@ -1912,20 +2571,13 @@ namespace HRPortal.API.Controllers
         {
             try
             {
-                // ==========================================
+                // =====================================
                 // 1. GET ORGANIZATION ID FROM JWT
-                // ==========================================
+                // =====================================
 
-                var orgIdClaim = User.FindFirst("orgId")?.Value;
-
-                if (string.IsNullOrWhiteSpace(orgIdClaim))
-                {
-                    return Unauthorized(new
-                    {
-                        success = false,
-                        message = "orgId not found in token."
-                    });
-                }
+                var orgIdClaim =
+                    User.FindFirst("orgId")?.Value ??
+                    User.FindFirst("OrganizationId")?.Value;
 
                 if (!int.TryParse(orgIdClaim, out int organizationId) ||
                     organizationId <= 0)
@@ -1933,62 +2585,332 @@ namespace HRPortal.API.Controllers
                     return Unauthorized(new
                     {
                         success = false,
-                        message = "Invalid orgId in token."
+                        message = "Invalid organization ID in token."
                     });
                 }
 
-                // ==========================================
-                // 2. GET EMPLOYEES FROM COMMON DB
-                // company_users
-                // ==========================================
+                // =====================================
+                // 2. GET USER ID AND ROLE FROM JWT
+                // =====================================
 
-                var employees =
-                    await _commonContext.CompanyUsers
-                        .Where(x =>
+                var userIdClaim =
+                    User.FindFirst("UserId")?.Value ??
+                    User.FindFirst("userId")?.Value ??
+                    User.FindFirst("user_id")?.Value;
+
+                var role =
+                    User.FindFirst(ClaimTypes.Role)?.Value ??
+                    User.FindFirst("role")?.Value;
+
+                bool isAdmin = false;
+                bool isSuperAdmin = false;
+                bool isAccountant = false;
+
+                int? accountantBranchId = null;
+
+                // =====================================
+                // 3. ADMIN / SUPERADMIN VALIDATION
+                // =====================================
+
+                if (!string.IsNullOrWhiteSpace(userIdClaim))
+                {
+                    if (!int.TryParse(userIdClaim, out int userId) ||
+                        userId <= 0)
+                    {
+                        return Unauthorized(new
+                        {
+                            success = false,
+                            message = "Invalid User ID in token."
+                        });
+                    }
+
+                    if (string.Equals(
+                        role,
+                        "Admin",
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        isAdmin = true;
+                    }
+                    else if (string.Equals(
+                        role,
+                        "SuperAdmin",
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        isSuperAdmin = true;
+                    }
+                    else
+                    {
+                        return StatusCode(403, new
+                        {
+                            success = false,
+                            message = "Access denied. Admin or SuperAdmin role required."
+                        });
+                    }
+                }
+
+                // =====================================
+                // 4. ACCOUNTANT VALIDATION
+                // =====================================
+
+                else
+                {
+                    var empIdClaim =
+                        User.FindFirst("EmpId")?.Value ??
+                        User.FindFirst("emp_id")?.Value;
+
+                    if (!int.TryParse(empIdClaim, out int empId) ||
+                        empId <= 0)
+                    {
+                        return Unauthorized(new
+                        {
+                            success = false,
+                            message = "Invalid Employee ID in token."
+                        });
+                    }
+
+                    // Get employee from Common CompanyUsers
+                    var companyUser = await _commonContext.CompanyUsers
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(x =>
+                            x.EmpId == empId &&
                             x.OrgId == organizationId &&
                             (
-                                string.IsNullOrWhiteSpace(x.Status) ||
-                                x.Status == "Active"
-                            )
-                        )
-                        .Select(x => new
+                                x.Status == null ||
+                                x.Status.Trim().ToUpper() == "ACTIVE"
+                            ));
+
+                    if (companyUser == null)
+                    {
+                        return Unauthorized(new
                         {
-                            empId = x.EmpId,
+                            success = false,
+                            message = "Employee not found or inactive."
+                        });
+                    }
 
-                            employeeCode = x.EmpCode,
+                    // =====================================
+                    // VERIFY PETTY_CASH ACCOUNTANT ROLE
+                    // =====================================
 
-                            fullName = x.FullName,
+                    if (!string.IsNullOrWhiteSpace(companyUser.PortalRoles))
+                    {
+                        try
+                        {
+                            using (var document =
+                                System.Text.Json.JsonDocument.Parse(
+                                    companyUser.PortalRoles))
+                            {
+                                if (document.RootElement.ValueKind ==
+                                    System.Text.Json.JsonValueKind.Object)
+                                {
+                                    if (document.RootElement.TryGetProperty(
+                                        "Petty_Cash", out var pettyCash))
+                                    {
+                                        if (pettyCash.ValueKind ==
+                                            System.Text.Json.JsonValueKind.Object)
+                                        {
+                                            if (pettyCash.TryGetProperty(
+                                                "roleName", out var roleName) &&
+                                                roleName.ValueKind ==
+                                                System.Text.Json.JsonValueKind.String)
+                                            {
+                                                isAccountant = string.Equals(
+                                                    roleName.GetString(),
+                                                    "Accountant",
+                                                    StringComparison.OrdinalIgnoreCase);
+                                            }
+                                        }
+                                        else if (pettyCash.ValueKind ==
+                                                 System.Text.Json.JsonValueKind.String)
+                                        {
+                                            isAccountant = string.Equals(
+                                                pettyCash.GetString(),
+                                                "Accountant",
+                                                StringComparison.OrdinalIgnoreCase);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        catch (System.Text.Json.JsonException)
+                        {
+                            return Unauthorized(new
+                            {
+                                success = false,
+                                message = "Invalid portal roles format."
+                            });
+                        }
+                    }
 
-                            emailId = x.Email,
+                    if (!isAccountant)
+                    {
+                        return StatusCode(403, new
+                        {
+                            success = false,
+                            message = "Access denied. Accountant role required."
+                        });
+                    }
 
-                            phone = x.MobileNumber,
+                    // =====================================
+                    // GET ACCOUNTANT OWN BRANCH
+                    // =====================================
 
-                            department = x.DepartmentId,
+                    if (!companyUser.BranchId.HasValue ||
+                        companyUser.BranchId.Value <= 0)
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Branch is not assigned to this accountant."
+                        });
+                    }
 
-                            designation = x.PrimaryTitle,
+                    accountantBranchId = companyUser.BranchId.Value;
+                }
 
-                            status = x.Status,
+                // =====================================
+                // 5. GET ACTIVE EMPLOYEES FROM COMMON DB
+                // =====================================
 
-                            organizationId = x.OrgId,
+                var employeeQuery = _commonContext.CompanyUsers
+                    .AsNoTracking()
+                    .Where(x =>
+                        x.OrgId == organizationId &&
+                        (
+                            x.Status == null ||
+                            x.Status.Trim().ToUpper() == "ACTIVE"
+                        ));
 
-                            isActive =
-                                string.IsNullOrWhiteSpace(x.Status) ||
-                                x.Status == "Active"
-                        })
-                        .OrderBy(x => x.fullName)
-                        .ToListAsync();
+                // Accountant: Own branch employees only
+                if (isAccountant && accountantBranchId.HasValue)
+                {
+                    employeeQuery = employeeQuery.Where(x =>
+                        x.BranchId == accountantBranchId.Value);
+                }
 
-                // ==========================================
-                // 3. RESPONSE
-                // ==========================================
+                // Admin / SuperAdmin: All organization employees
+                var employeeRows = await employeeQuery
+                    .Select(x => new
+                    {
+                        empId = x.EmpId,
+                        employeeCode = x.EmpCode,
+                        fullName = x.FullName,
+                        emailId = x.Email,
+                        phone = x.MobileNumber,
+                        departmentId = x.DepartmentId,
+                        status = x.Status,
+                        branchId = x.BranchId,
+                        organizationId = x.OrgId
+                    })
+                    .OrderBy(x => x.fullName)
+                    .ToListAsync();
+
+                // =====================================
+                // 6. GET DEPARTMENT IDS
+                // =====================================
+
+                var departmentIds = employeeRows
+                    .SelectMany(e =>
+                        (e.departmentId ?? string.Empty)
+                        .Split(
+                            ',',
+                            StringSplitOptions.RemoveEmptyEntries |
+                            StringSplitOptions.TrimEntries)
+                        .Where(x => int.TryParse(x, out _))
+                        .Select(int.Parse))
+                    .Distinct()
+                    .ToList();
+
+                // =====================================
+                // 7. GET DEPARTMENT NAMES FROM COMMON DB
+                // =====================================
+
+                var departments = await _commonContext.Departments
+                    .AsNoTracking()
+                    .Where(d =>
+                        d.OrgId == organizationId &&
+                        departmentIds.Contains(d.Id))
+                    .Select(d => new
+                    {
+                        departmentId = d.Id,
+                        departmentName = d.DepartmentName
+                    })
+                    .ToListAsync();
+
+                // =====================================
+                // 8. MAP EMPLOYEES WITH DEPARTMENT NAMES
+                // =====================================
+
+                var employees = employeeRows
+                    .Select(e =>
+                    {
+                        var empDepartmentIds =
+                            (e.departmentId ?? string.Empty)
+                            .Split(
+                                ',',
+                                StringSplitOptions.RemoveEmptyEntries |
+                                StringSplitOptions.TrimEntries)
+                            .Where(x => int.TryParse(x, out _))
+                            .Select(int.Parse)
+                            .Distinct()
+                            .ToList();
+
+                        var employeeDepartments = departments
+                            .Where(d =>
+                                empDepartmentIds.Contains(d.departmentId))
+                            .Select(d => new
+                            {
+                                departmentId = d.departmentId,
+                                departmentName = d.departmentName
+                            })
+                            .ToList();
+
+                        return new
+                        {
+                            e.empId,
+                            e.employeeCode,
+                            e.fullName,
+                            e.emailId,
+                            e.phone,
+
+                            departments = employeeDepartments,
+
+                            e.status,
+                            e.branchId,
+                            e.organizationId
+                        };
+                    })
+                    .OrderBy(x => x.fullName)
+                    .ToList();
+
+                // =====================================
+                // 9. FINAL RESPONSE
+                // =====================================
 
                 return Ok(new
                 {
                     success = true,
+                    message = "Employees retrieved successfully.",
 
                     organizationId = organizationId,
 
+                    role = isAdmin ? "Admin" :
+                           isSuperAdmin ? "SuperAdmin" :
+                           "Accountant",
+
+                    branchId = accountantBranchId,
+
+                    totalEmployees = employees.Count,
+
                     data = employees
+                });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(new
+                {
+                    success = false,
+                    message = ex.Message
                 });
             }
             catch (Exception ex)
@@ -1997,54 +2919,15 @@ namespace HRPortal.API.Controllers
                 {
                     success = false,
                     message = "Error while fetching employees.",
-                    error =
-                        ex.InnerException?.InnerException?.Message
-                        ?? ex.InnerException?.Message
-                        ?? ex.Message
-                });
-            }
-        }
-        [Authorize]
-        [HttpGet("designation")]
-        public async Task<IActionResult> GetDesignation()
-        {
-            try
-            {
-                var organizationId = GetOrganizationId();
-
-                var data = await _context.Designation
-                    .Where(x =>
-                        x.OrganizationId == organizationId &&
-                        x.IsActive)
-                    .Select(x => new
-                    {
-                        id = x.Id,
-                        name = x.Name,
-                        isReportingManager = x.IsReportingManager,
-                        isActive = x.IsActive,
-                        createdDate = x.CreatedDate
-                    })
-                    .OrderBy(x => x.name)
-                    .ToListAsync();
-
-                return Ok(new
-                {
-                    success = true,
-                    data = data
-                });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Error while fetching designations.",
-                    error = ex.Message
+                    error = ex.InnerException?.InnerException?.Message
+                            ?? ex.InnerException?.Message
+                            ?? ex.Message
                 });
             }
         }
 
 
+      
 
 
         // DESIGNATION MASTER ---RAJESH
@@ -2090,7 +2973,7 @@ namespace HRPortal.API.Controllers
         {
             try
             {
-                var hr = await _context.HrAdmins.FindAsync(id);
+                var hr = await _context.UsersMaster.FindAsync(id);
 
                 if (hr == null)
                     return NotFound(new
@@ -2872,10 +3755,15 @@ namespace HRPortal.API.Controllers
         {
             try
             {
-                var data = await _context.Department_Master
+                // 1. Get OrganizationId from JWT
+                int organizationId = GetOrganizationId();
+
+                // 2. Fetch departments from Common DB based on OrganizationId
+                var data = await _commonContext.Departments
+                    .Where(x => x.OrgId == organizationId)
                     .Select(x => new DropdownDTO
                     {
-                        Id = x.DepartmentId,
+                        Id = x.Id,
                         Name = x.DepartmentName
                     })
                     .ToListAsync();

@@ -8,6 +8,8 @@
         public string? Remarks { get; set; }
         public int? employee_id { get; set; }
 
+        public string? ExtraFieldValue { get; set; }
+
         public IFormFile billFile { get; set; } // 👈 IMPORTANT
     }
 }

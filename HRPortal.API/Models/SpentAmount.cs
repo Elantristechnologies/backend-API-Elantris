@@ -33,6 +33,13 @@ namespace HRPortal.API.Models
         [Column("employee_id")]
         public int? employee_id { get; set; }
 
+        public int? UserId { get; set; }
+
         public int? OrganizationId { get; set; }
+
+     
+        public string? ExtraFieldValue { get; set; }
+
+        public DateTime? CreatedDate { get; set; }
     }
 }

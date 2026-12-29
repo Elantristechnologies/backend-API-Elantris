@@ -5,7 +5,7 @@ namespace HRPortal.API.Models
     public class SaveApprovalSetupRequest
     {
         [Required]
-        public string ModuleCode { get; set; } = "travel_portal";
+        public string ModuleCode { get; set; } = "Local_expenses";
 
         [Range(1, int.MaxValue)]
         public int BranchId { get; set; }
@@ -17,7 +17,9 @@ namespace HRPortal.API.Models
         public int TotalApprovalLevels { get; set; }
 
         [Range(1, int.MaxValue)]
-        public int EmployeeId { get; set; }
+        public int? EmployeeId { get; set; }
+
+        public int? UserId { get; set; }
 
         [Required]
         public List<ApprovalLevelSetupRequest> ApprovalLevels { get; set; }
@@ -33,5 +35,7 @@ namespace HRPortal.API.Models
 
         [Required]
         public List<int> ApproverEmployeeIds { get; set; } = new();
+
+        public List<int> ApproverUserIds { get; set; } = new();
     }
 }

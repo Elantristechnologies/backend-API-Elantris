@@ -11,7 +11,11 @@ namespace HRPortal.API.Models
         public int ClaimId { get; set; }
 
         [Column("employee_id")]
-        public int EmployeeId { get; set; }
+        public int? EmployeeId { get; set; }
+
+        public int? CreatedByUserId { get; set; }
+
+        public string? CreatedByRole { get; set; }
 
         [Column("claim_month")]
         public DateTime ClaimMonth { get; set; } //1234

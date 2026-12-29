@@ -17,4 +17,7 @@ public class VehicleMaster
 
     [Column("created_date")]
     public DateTime CreatedDate { get; set; }
+
+    [Column("IsKmBased")]
+    public bool IsKmBased { get; set; }
 }

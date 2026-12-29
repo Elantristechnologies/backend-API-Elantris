@@ -23,6 +23,17 @@ public class CommonDbContext : DbContext
     public DbSet<CommonDepartment> Departments { get; set; }
 
     public DbSet<Branch> Branches { get; set; }
+
+
+    public DbSet<CustomerMaster> CustomerMasters { get; set; }
+
+    public DbSet<CustomerTransaction> CustomerTransactions { get; set; }
+
+    public DbSet<BranchTransaction> BranchTransactions { get; set; }
+
+    public DbSet<SystemRole> SystemRoles { get; set; }
+
+    public DbSet<RolePermission> RolePermissions { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

@@ -50,7 +50,7 @@ namespace HRPortal.API.Models
         public string VehicleType { get; set; } = string.Empty;
 
         [Column("EmployeeId")]
-        public int EmployeeId { get; set; }
+        public int? EmployeeId { get; set; }
 
         [Column("OrganizationId")]
         public int OrganizationId { get; set; }
@@ -62,12 +62,15 @@ namespace HRPortal.API.Models
         public string VehicleNumber { get; set; } = string.Empty;
 
         [Column("gear_type")]
-        public string GearType { get; set; } = string.Empty;
+        public string? GearType { get; set; } = string.Empty;
 
         [Column("fuel_type")]
         public string FuelType { get; set; } = string.Empty;
 
         [Column("cc_range")]
         public int CCRange { get; set; }
+
+        [Column("UserId")]
+        public int? UserId { get; set; }
     }
 }

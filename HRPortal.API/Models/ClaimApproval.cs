@@ -18,6 +18,9 @@ public class ClaimApproval
     [Column("approver_emp_id")]
     public int? ApproverEmpId { get; set; }
 
+    [Column("approver_user_id")]
+    public int? ApproverUserId { get; set; }
+
     [Column("status")]
     public string Status { get; set; } = "Pending";
 

@@ -13,7 +13,9 @@ namespace HRPortal.API.Models
 
         public int DepartmentApprovalConfigId { get; set; }
 
-        public int EmployeeId { get; set; }
+        public int? EmployeeId { get; set; }
+
+        public int? UserId { get; set; }
 
         public int ApprovalLevel { get; set; }
 

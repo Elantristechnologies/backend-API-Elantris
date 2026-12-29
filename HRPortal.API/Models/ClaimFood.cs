@@ -23,7 +23,7 @@ namespace HRPortal.API.Models
         public decimal Amount { get; set; }
 
         [Column("travel_id")]
-        public int TravelId { get; set; }
+        public int? TravelId { get; set; }
 
         [Column("is_active")]
         public bool IsActive { get; set; }

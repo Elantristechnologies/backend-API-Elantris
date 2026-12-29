@@ -34,6 +34,8 @@
         public string? Month { get; set; }
 
         public decimal TotalAmount { get; set; }
+
+        public string? DepartmentName { get; set; }
     }
 
     public class TravelReportDto
@@ -47,6 +49,8 @@
         public string? ToLocation { get; set; }
 
         public string? Purpose { get; set; }
+
+        public string? Remarks { get; set; }
 
         public string? VehicleType { get; set; }
 
@@ -100,3 +104,5 @@
     }
 
 }
+
+

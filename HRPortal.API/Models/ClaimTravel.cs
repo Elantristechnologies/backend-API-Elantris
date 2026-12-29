@@ -29,6 +29,9 @@ namespace HRPortal.API.Models
         [Column("purpose")]
         public string? Purpose { get; set; }
 
+        [Column("remarks")]
+        public string? Remarks { get; set; }
+
         [Column("from_location")]
         public string? FromLocation { get; set; }
 

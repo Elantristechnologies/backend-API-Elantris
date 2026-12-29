@@ -28,6 +28,11 @@ public class ExpenseMaster
 
     public DateTime CreatedDate { get; set; }
 
+
     [Column("AssignedByUserId")]
     public int? AssignedByUserId { get; set; }
+
+    public int? AssignedToUserId { get; set; }
+
+    public DateTime? ActualCreatedDate { get; set; }
 }

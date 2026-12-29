@@ -2,7 +2,7 @@
 {
     public class CreateClaimDto
     {
-        public int EmployeeId { get; set; }
+        public int? EmployeeId { get; set; }
 
         public int? DepartmentId { get; set; }
 
